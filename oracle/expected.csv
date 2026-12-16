@@ -1,0 +1,6 @@
+date,account,currency,net
+2026-01-16,Assets:Receivable,USD,110.00
+2026-01-16,Income:Sales,USD,-110.00
+2026-02-06,Assets:Cash,USD,112.00
+2026-02-06,Assets:Receivable,USD,-110.00
+2026-02-06,Income:FxGain,USD,-2.00

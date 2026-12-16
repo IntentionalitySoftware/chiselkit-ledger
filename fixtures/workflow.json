@@ -1,0 +1,62 @@
+[
+  {
+    "label": "T1", "base": "T0", "requestId": "post-inv-021",
+    "proposer": "agent:jo", "actor": "editor:ann", "time": "2026-01-16T18:00:00Z",
+    "edit": {
+      "op": "post",
+      "entry": {
+        "id": "inv", "source": "billing:021", "date": "2026-01-16", "memo": "Consulting invoice",
+        "lines": [
+          {"account": "ar", "side": "D", "currency": "EUR", "units": "100.00", "booked": "110.00",
+           "rate": {"n": "11", "d": "10", "date": "2026-01-16", "source": "agreed"}},
+          {"account": "sales", "side": "C", "currency": "EUR", "units": "100.00", "booked": "110.00",
+           "rate": {"n": "11", "d": "10", "date": "2026-01-16", "source": "agreed"}}
+        ]
+      }
+    },
+    "change": {
+      "entries": ["inv"], "accounts": ["ar", "sales"],
+      "movements": [
+        {"account": "ar", "currency": "EUR", "before": {"units": "0.00", "booked": "0.00"}, "after": {"units": "100.00", "booked": "110.00"}},
+        {"account": "sales", "currency": "EUR", "before": {"units": "0.00", "booked": "0.00"}, "after": {"units": "-100.00", "booked": "-110.00"}}
+      ],
+      "periods": {"2026-01": "open"}, "profitImpact": {"2026-01": "110.00"},
+      "previous": [{"op": "reverse", "target": "inv", "date": "2026-01-16", "reason": "Undo invoice"}]
+    }
+  },
+  {
+    "label": "T2", "base": "T1", "requestId": "lock-jan",
+    "proposer": "agent:jo", "actor": "manager:pat", "time": "2026-02-01T14:00:00Z",
+    "edit": {"op": "closePeriod", "period": "2026-01"},
+    "change": {
+      "entries": [], "accounts": [], "movements": [],
+      "periods": {"2026-01": "closed"}, "profitImpact": {"2026-01": "0.00"}
+    }
+  },
+  {
+    "label": "T3", "base": "T2", "requestId": "settle-658",
+    "proposer": "agent:jo", "actor": "editor:ann", "time": "2026-02-06T17:00:00Z",
+    "edit": {
+      "op": "post",
+      "entry": {
+        "id": "pay", "source": "bank:658", "date": "2026-02-06", "memo": "Bank receipt",
+        "lines": [
+          {"account": "cash", "side": "D", "currency": "USD", "units": "112.00", "booked": "112.00"},
+          {"account": "ar", "side": "C", "currency": "EUR", "units": "100.00", "booked": "110.00",
+           "rate": {"n": "11", "d": "10", "date": "2026-01-16", "source": "agreed"}, "carrying": {"entry": "inv", "line": 1}},
+          {"account": "fx", "side": "C", "currency": "USD", "units": "2.00", "booked": "2.00", "kind": "realizedFx"}
+        ]
+      }
+    },
+    "change": {
+      "entries": ["pay"], "accounts": ["ar", "cash", "fx"],
+      "movements": [
+        {"account": "ar", "currency": "EUR", "before": {"units": "100.00", "booked": "110.00"}, "after": {"units": "0.00", "booked": "0.00"}},
+        {"account": "cash", "currency": "USD", "before": {"units": "0.00", "booked": "0.00"}, "after": {"units": "112.00", "booked": "112.00"}},
+        {"account": "fx", "currency": "USD", "before": {"units": "0.00", "booked": "0.00"}, "after": {"units": "-2.00", "booked": "-2.00"}}
+      ],
+      "periods": {"2026-02": "open"}, "profitImpact": {"2026-02": "2.00"},
+      "previous": [{"op": "reverse", "target": "pay", "date": "2026-02-06", "reason": "Undo receipt"}]
+    }
+  }
+]

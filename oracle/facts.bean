@@ -1,0 +1,28 @@
+option "operating_currency" "USD"
+
+2026-01-01 open Assets:Cash USD
+2026-01-01 open Assets:Receivable USD
+2026-01-01 open Income:Sales USD
+2026-01-01 open Income:FxGain USD
+
+2026-01-16 * "Consulting invoice"
+  entry_id: "inv"
+  source_id: "billing:021"
+  Assets:Receivable    110.00 USD
+    original: "100.00 EUR"
+    rate: "11/10 USD/EUR; agreed 2026-01-16"
+  Income:Sales        -110.00 USD
+    original: "100.00 EUR"
+    rate: "11/10 USD/EUR; agreed 2026-01-16"
+
+2026-02-06 * "Bank receipt"
+  entry_id: "pay"
+  source_id: "bank:658"
+  Assets:Cash          112.00 USD
+    original: "112.00 USD"
+  Assets:Receivable   -110.00 USD
+    original: "100.00 EUR"
+    carrying: "inv:1"
+    rate: "11/10 USD/EUR; agreed 2026-01-16"
+  Income:FxGain         -2.00 USD
+    original: "2.00 USD"
