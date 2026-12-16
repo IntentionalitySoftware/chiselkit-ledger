@@ -1,0 +1,9 @@
+{
+  "period": "2026-01",
+  "trial": [
+    {"account": "ar", "currency": "EUR", "units": ["0.00", "100.00", "0.00", "100.00"], "booked": ["0.00", "110.00", "0.00", "110.00"]},
+    {"account": "sales", "currency": "EUR", "units": ["0.00", "0.00", "100.00", "-100.00"], "booked": ["0.00", "0.00", "110.00", "-110.00"]}
+  ],
+  "income": "110.00", "expense": "0.00", "profit": "110.00",
+  "assets": "110.00", "liabilities": "0.00", "capital": "0.00", "priorEarnings": "0.00", "yearProfit": "110.00", "equity": "110.00"
+}

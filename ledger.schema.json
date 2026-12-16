@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ledger v1 semantic edit (not a Brain transport envelope)",
+  "$ref": "#/$defs/edit",
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "period": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "positiveInt": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$"},
+    "amount": {
+      "type": "string", "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?$",
+      "not": {"pattern": "^0(\\.0+)?$"}
+    },
+    "net": {
+      "type": "string", "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,3})?$",
+      "not": {"pattern": "^-0(\\.0+)?$"}
+    },
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "book": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "functional", "scales", "fiscalStartMonth", "firstPeriod", "timeZone", "accounts"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "functional": {"$ref": "#/$defs/currency"},
+        "scales": {
+          "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/currency"},
+          "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 3}
+        },
+        "fiscalStartMonth": {"type": "integer", "minimum": 1, "maximum": 12},
+        "firstPeriod": {"$ref": "#/$defs/period"}, "timeZone": {"$ref": "#/$defs/id"},
+        "accounts": {"type": "array", "items": {"$ref": "#/$defs/account"}}
+      }
+    },
+    "account": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "code", "path", "type", "currencies"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "code": {"$ref": "#/$defs/id"}, "path": {"$ref": "#/$defs/id"},
+        "type": {"enum": ["asset", "liability", "equity", "income", "expense"]},
+        "currencies": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/currency"}}
+      }
+    },
+    "rate": {
+      "type": "object", "additionalProperties": false, "required": ["n", "d", "source", "date"],
+      "properties": {
+        "n": {"$ref": "#/$defs/positiveInt"}, "d": {"$ref": "#/$defs/positiveInt"},
+        "source": {"$ref": "#/$defs/id"}, "date": {"$ref": "#/$defs/date"}
+      }
+    },
+    "line": {
+      "type": "object", "additionalProperties": false,
+      "required": ["account", "side", "currency", "units", "booked"],
+      "properties": {
+        "account": {"$ref": "#/$defs/id"}, "side": {"enum": ["D", "C"]},
+        "currency": {"$ref": "#/$defs/currency"}, "units": {"$ref": "#/$defs/amount"},
+        "booked": {"$ref": "#/$defs/amount"}, "rate": {"$ref": "#/$defs/rate"},
+        "carrying": {
+          "type": "object", "additionalProperties": false, "required": ["entry", "line"],
+          "properties": {"entry": {"$ref": "#/$defs/id"}, "line": {"type": "integer", "minimum": 1}}
+        },
+        "kind": {"enum": ["realizedFx", "rounding"]}
+      },
+      "dependentRequired": {"carrying": ["rate"]}
+    },
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source", "date", "memo", "lines"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "source": {"$ref": "#/$defs/id"},
+        "date": {"$ref": "#/$defs/date"}, "memo": {"type": "string"},
+        "lines": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/line"}}
+      }
+    },
+    "reverse": {
+      "type": "object", "additionalProperties": false, "required": ["op", "target", "date", "reason"],
+      "properties": {
+        "op": {"const": "reverse"}, "target": {"$ref": "#/$defs/id"},
+        "date": {"$ref": "#/$defs/date"}, "reason": {"$ref": "#/$defs/id"}
+      }
+    },
+    "edit": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "account"],
+          "properties": {"op": {"const": "openAccount"}, "account": {"$ref": "#/$defs/account"}}
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "entry"],
+          "properties": {"op": {"const": "post"}, "entry": {"$ref": "#/$defs/entry"}}
+        },
+        {"$ref": "#/$defs/reverse"},
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "reverse", "replacement"],
+          "properties": {"op": {"const": "correct"}, "reverse": {"$ref": "#/$defs/reverse"}, "replacement": {"$ref": "#/$defs/entry"}}
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "period"],
+          "properties": {"op": {"const": "closePeriod"}, "period": {"$ref": "#/$defs/period"}}
+        }
+      ]
+    },
+    "balance": {
+      "type": "object", "additionalProperties": false, "required": ["units", "booked"],
+      "properties": {"units": {"$ref": "#/$defs/net"}, "booked": {"$ref": "#/$defs/net"}}
+    },
+    "change": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entries", "accounts", "movements", "periods", "profitImpact"],
+      "properties": {
+        "entries": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "accounts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "movements": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["account", "currency", "before", "after"],
+            "properties": {
+              "account": {"$ref": "#/$defs/id"}, "currency": {"$ref": "#/$defs/currency"},
+              "before": {"$ref": "#/$defs/balance"}, "after": {"$ref": "#/$defs/balance"}
+            }
+          }
+        },
+        "periods": {
+          "type": "object", "propertyNames": {"$ref": "#/$defs/period"},
+          "additionalProperties": {"enum": ["open", "closed"]}
+        },
+        "profitImpact": {
+          "type": "object", "propertyNames": {"$ref": "#/$defs/period"},
+          "additionalProperties": {"$ref": "#/$defs/net"}
+        },
+        "previous": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/edit"}}
+      }
+    },
+    "trialRow": {
+      "type": "object", "additionalProperties": false, "required": ["account", "currency", "units", "booked"],
+      "properties": {
+        "account": {"$ref": "#/$defs/id"}, "currency": {"$ref": "#/$defs/currency"},
+        "units": {"$ref": "#/$defs/totals"}, "booked": {"$ref": "#/$defs/totals"}
+      }
+    },
+    "totals": {
+      "description": "[signed opening, debit movement, credit movement, signed closing]",
+      "type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/net"}
+    },
+    "report": {
+      "type": "object", "additionalProperties": false, "required": ["period", "trial", "income", "expense", "profit", "assets", "liabilities", "capital", "priorEarnings", "yearProfit", "equity"],
+      "properties": {
+        "period": {"$ref": "#/$defs/period"}, "trial": {"type": "array", "items": {"$ref": "#/$defs/trialRow"}},
+        "income": {"$ref": "#/$defs/net"}, "expense": {"$ref": "#/$defs/net"}, "profit": {"$ref": "#/$defs/net"},
+        "assets": {"$ref": "#/$defs/net"}, "liabilities": {"$ref": "#/$defs/net"},
+        "capital": {"$ref": "#/$defs/net"}, "priorEarnings": {"$ref": "#/$defs/net"},
+        "yearProfit": {"$ref": "#/$defs/net"}, "equity": {"$ref": "#/$defs/net"}
+      }
+    },
+    "seal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["period", "cutoff", "actor", "policy", "reportVersion", "chart", "statements"],
+      "properties": {
+        "period": {"$ref": "#/$defs/period"}, "cutoff": {"$ref": "#/$defs/date"}, "actor": {"$ref": "#/$defs/id"},
+        "policy": {"$ref": "#/$defs/id"}, "reportVersion": {"$ref": "#/$defs/id"},
+        "chart": {"$ref": "#/$defs/hash"}, "statements": {"$ref": "#/$defs/hash"}
+      }
+    }
+  }
+}

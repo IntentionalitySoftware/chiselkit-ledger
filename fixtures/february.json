@@ -1,0 +1,11 @@
+{
+  "period": "2026-02",
+  "trial": [
+    {"account": "ar", "currency": "EUR", "units": ["100.00", "0.00", "100.00", "0.00"], "booked": ["110.00", "0.00", "110.00", "0.00"]},
+    {"account": "cash", "currency": "USD", "units": ["0.00", "112.00", "0.00", "112.00"], "booked": ["0.00", "112.00", "0.00", "112.00"]},
+    {"account": "fx", "currency": "USD", "units": ["0.00", "0.00", "2.00", "-2.00"], "booked": ["0.00", "0.00", "2.00", "-2.00"]},
+    {"account": "sales", "currency": "EUR", "units": ["-100.00", "0.00", "0.00", "-100.00"], "booked": ["-110.00", "0.00", "0.00", "-110.00"]}
+  ],
+  "income": "2.00", "expense": "0.00", "profit": "2.00",
+  "assets": "112.00", "liabilities": "0.00", "capital": "0.00", "priorEarnings": "0.00", "yearProfit": "112.00", "equity": "112.00"
+}

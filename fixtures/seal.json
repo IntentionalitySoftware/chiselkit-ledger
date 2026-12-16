@@ -1,0 +1,6 @@
+{
+  "period": "2026-01", "cutoff": "2026-01-31", "actor": "manager:pat",
+  "policy": "ledger-v1", "reportVersion": "monthly-v1",
+  "chart": "0606c5cfe81052b3ad4dbc25e09715b4bf328fa3a1d6cab7e2801cb14975f987",
+  "statements": "506fd5dfc3b68b4ab868c63b9e12884d59169a76f314420dcdc2b3a2b7aa1f3c"
+}

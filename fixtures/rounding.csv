@@ -1,0 +1,7 @@
+currency,units,n,d,usd,reason
+EUR,100.00,11,10,110.00,invoice
+EUR,1.00,201,200,1.00,half even down
+EUR,1.00,203,200,1.02,half even up
+JPY,1501,1,150,10.01,zero decimals
+KWD,1.235,13,4,4.01,three decimals no intermediate rounding
+EUR,90071992547409.93,1,1,90071992547409.93,beyond safe Number cents

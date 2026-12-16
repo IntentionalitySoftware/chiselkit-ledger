@@ -1,0 +1,14 @@
+{
+  "id": "studio",
+  "functional": "USD",
+  "scales": {"EUR": 2, "JPY": 0, "KWD": 3, "USD": 2},
+  "fiscalStartMonth": 1,
+  "firstPeriod": "2026-01",
+  "timeZone": "America/Chicago",
+  "accounts": [
+    {"id": "ar", "code": "1100", "path": "Assets:Receivable", "type": "asset", "currencies": ["EUR"]},
+    {"id": "cash", "code": "1000", "path": "Assets:Cash", "type": "asset", "currencies": ["USD"]},
+    {"id": "fx", "code": "4900", "path": "Income:FxGain", "type": "income", "currencies": ["USD"]},
+    {"id": "sales", "code": "4000", "path": "Income:Sales", "type": "income", "currencies": ["EUR"]}
+  ]
+}
