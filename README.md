@@ -5,7 +5,7 @@ without being able to quietly rewrite them.**
 
 > **Status: Phase 0.** This repository holds a review contract, a JSON Schema and verified example
 > fixtures. There is **no accounting engine yet**: nothing to install, no API, no UI, no integration,
-> no deployment and no CI workflow. Phase 1 has not been started or authorized.
+> no deployment and no CI workflow. Phase 1 has not started.
 
 ## The problem
 
@@ -14,7 +14,7 @@ who confirmed it, which exchange rate it used, whether a closed month can still 
 happens when someone fixes a mistake. A ledger that lets an agent "just edit the number" stops being a
 record of what happened.
 
-Here is the worked example every file in this repository checks:
+Here is the worked example in [the review sequence](fixtures/workflow.json):
 
 1. **16 January.** Agent `jo` drafts a €100.00 consulting invoice. Editor `ann` confirms it at an
    explicitly agreed rate of 11/10, so receivables and sales are booked at exactly **$110.00**.
@@ -63,7 +63,7 @@ done
 
 The wheel pins in `verify/*.lock` are for macOS on Apple silicon. On other platforms the
 hash-locked install is expected to refuse different wheels; do not edit the pins to make it pass.
-The first line, the input hash check, works anywhere `shasum` is available.
+The `shasum -a 256 -c verify/inputs.sha256` input hash check works anywhere `shasum` is available.
 
 A passing run prints six passing fixture tests, then
 `beanquery 0.2.0, beancount 3.2.3: all 5 date/account/currency rows match`, the two detected
