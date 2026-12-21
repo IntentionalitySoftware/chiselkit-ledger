@@ -98,7 +98,7 @@ The Standard governs the Brain/host split.
 
 ## License and attribution
 
-This private repository contains original specification, examples and verification work; no
+This repository contains original specification, examples and verification work; no
 open-source grant is made for it. Beancount and Beanquery (GPL) run only as external command-line
 oracles in a separate, disposable environment and are never imported or bundled. TatSu-LTS carries an
 additional acknowledgment clause and must not be reused or bundled. See [LICENSES.md](LICENSES.md)
