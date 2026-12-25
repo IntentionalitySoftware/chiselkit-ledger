@@ -1,9 +1,12 @@
-# Phase 0 inventory
+# License and dependency inventory
 
-**No product dependencies or borrowed implementation.** This private repository contains original
-specification, examples and verification work. No open-source grant is made for it. For any future
-core reuse require a pinned source, file-level review, full notices, enabled dependency review and
-unmodified standard MIT or Apache-2.0 terms. Reject riders, ambiguity, GPL and AGPL in product code.
+**No product dependencies or borrowed implementation.** This repository contains an original engine,
+specification, examples and verification work, offered under the standard [MIT License](LICENSE),
+copyright Intentionality Software. That grant covers this project's own work only. It changes no
+third-party terms below, and nothing below is bundled here.
+
+For any future core reuse require a pinned source, file-level review, full notices, enabled dependency
+review and unmodified standard MIT or Apache-2.0 terms. Reject riders, ambiguity, GPL and AGPL in product code.
 The entries below record screening evidence, not clearance to copy or distribute anything.
 
 ## Local verification only
@@ -25,6 +28,16 @@ does not import oracle packages. It only invokes `bean-check` and `bean-query` a
 Runtime inputs: CPython 3.13.11 and uv 0.9.28 already installed on the Mac; neither shipped here.
 No GPL code, third-party example data, reference outputs, libraries or executables are bundled.
 `oracle/expected.csv` is a hand calculation, not a capture from either tool.
+
+## Development only
+
+`package-lock.json` pins these for type checking. The engine in `src/` imports nothing outside `src/`,
+and no package below is bundled or needed at run time. License evidence is the package metadata.
+
+| Distribution | License |
+| --- | --- |
+| typescript 7.0.2 and its one `@typescript/typescript-*` platform package | Apache-2.0 |
+| @types/node 24.19.5, undici-types 7.24.6 | MIT |
 
 ## References only
 
